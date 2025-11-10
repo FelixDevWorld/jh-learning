@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Jujutsu Haven — Learn, Play, Level Up</title>
+  <style>
+    /* Simple kid-friendly anime/gaming inspired styling */
+    :root{--bg:#0b1020;--card:#0f1724;--accent:#7c3aed;--muted:#9aa5c4;--glass:rgba(255,255,255,0.04)}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;background:linear-gradient(180deg,#071028 0%,#081327 60%);color:#e6eef8}
+    header{display:flex;align-items:center;gap:.75rem;padding:18px 20px;border-bottom:1px solid rgba(255,255,255,0.03)}
+    .logo{display:flex;align-items:center;gap:.6rem}
+    .logo .em{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#06b6d4);display:flex;align-items:center;justify-content:center;font-weight:800}
+    h1{font-size:1.15rem;margin:0}
+    .container{max-width:1100px;margin:22px auto;padding:0 18px}
+    .grid{display:grid;grid-template-columns:1fr 340px;gap:18px}
+    .card{background:var(--card);padding:14px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+    nav ul{display:flex;gap:8px;padding:0;margin:0;list-style:none}
+    nav button{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px 10px;border-radius:8px;color:var(--muted);cursor:pointer}
+    nav button.active{background:var(--glass);border-color:rgba(255,255,255,0.06);color:#fff}
+    .subject-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    .subject{padding:10px;border-radius:8px;border:1px dashed rgba(255,255,255,0.03);cursor:pointer}
+    .subject h3{margin:0;font-size:0.95rem}
+    .lesson{margin-top:10px}
+    .flashcard{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:12px;border-radius:10px;margin-bottom:8px}
+    .quiz input[type="radio"]{margin-right:8px}
+    footer{padding:18px;color:var(--muted);text-align:center}
+    .tools{display:flex;gap:8px;flex-wrap:wrap}
+    .btn{padding:8px 12px;border-radius:8px;border:none;cursor:pointer}
+    .btn.primary{background:var(--accent);color:white}
+    .center{display:flex;align-items:center;justify-content:center}
+    @media (max-width:880px){.grid{grid-template-columns:1fr}.subject-list{grid-template-columns:repeat(1,1fr)}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="em">JH</div>
+      <div>
+        <h1>Jujutsu Haven</h1>
+        <div style="font-size:12px;color:var(--muted)">Anime vibes • Gamey UX • Grade 6 friendly</div>
+      </div>
+    </div>
+    <div style="flex:1"></div>
+    <nav>
+      <ul>
+        <li><button id="homeBtn" class="active">Home</button></li>
+        <li><button id="lessonsBtn">Lessons</button></li>
+        <li><button id="quizBtn">Quizzes</button></li>
+        <li><button id="flashBtn">Flashcards</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <section class="card" id="mainPane">
+        <div id="content">
+          <h2>Welcome to Jujutsu Haven 🎮✨</h2>
+          <p style="color:var(--muted)">A lightweight offline-first site with Ghana basic-school subjects, lessons, videos, quizzes and flashcards — built for a kid who prefers anime & games.</p>
+
+          <div class="lesson">
+            <h3>Subjects included</h3>
+            <div class="subject-list" id="subjectList"></div>
+            <p style="font-size:13px;color:var(--muted)">Tap a subject to open lessons, practice quizzes and flashcards.</p>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card">
+        <h3 class="center">Quick Tools</h3>
+        <div style="margin-top:10px" class="tools">
+          <button class="btn primary" id="downloadBtn">Download for offline</button>
+          <button class="btn" id="profileBtn">Profile</button>
+          <button class="btn" id="settingsBtn">Settings</button>
+        </div>
+        <hr style="margin:12px 0;border-color:rgba(255,255,255,0.03)" />
+        <div>
+          <h4>Progress</h4>
+          <div style="height:10px;background:rgba(255,255,255,0.04);border-radius:8px;overflow:hidden">
+            <div id="progressBar" style="height:10px;width:24%;background:linear-gradient(90deg,var(--accent),#06b6d4)"></div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:8px">Points: <span id="points">120</span> • Badges: <span id="badges">2</span></div>
+        </div>
+      </aside>
+    </div>
+
+    <section style="margin-top:18px" class="card">
+      <h3>How the site maps to Ghana basic-school subjects</h3>
+      <p style="color:var(--muted);font-size:13px">This build includes the main learning areas used in Ghana's standards-based basic education curriculum such as English, Mathematics, Science, Ghanaian language, Creative Arts, Computing, Religious & Moral Education, Physical Education, Social Studies and French. (Curriculum references from NaCCA / GES.)</p>
+    </section>
+
+    <section id="subjectPane" style="margin-top:18px"></section>
+
+  </main>
+
+  <footer>
+    Made with ♥ for your bro — open the file in a browser to use offline. Want it hosted? I can set it up on GitHub Pages for free.
+  </footer>
+
+  <script>
+    // Minimal data for Grade 6 (Primary 6 / JHS intro) subjects and example content
+    const subjects = [
+      {id:'english',name:'English Language',desc:'Reading, comprehension, grammar, composition, spelling.'},
+      {id:'math',name:'Mathematics',desc:'Numbers, operations, fractions, geometry basics.'},
+      {id:'science',name:'Integrated Science',desc:'Basic physical and life science topics.'},
+      {id:'ghanaian',name:'Ghanaian Language',desc:'Local language practice and culture.'},
+      {id:'ict',name:'Computing',desc:'Basic computing, typing, and digital safety.'},
+      {id:'creative',name:'Creative Arts',desc:'Drawing, craft, music basics.'},
+      {id:'rme',name:'Religious & Moral Education (RME)',desc:'Values, civic sense and moral lessons.'},
+      {id:'pe',name:'Physical Education & Health',desc:'Exercises, hygiene and health tips.'},
+      {id:'french',name:'French (Intro)',desc:'Basic vocabulary and greetings.'},
+      {id:'social',name:'Social Studies',desc:'Community, history basics and geography.'}
+    ];
+
+    const subjectList = document.getElementById('subjectList');
+    subjects.forEach(s=>{
+      const div = document.createElement('div');div.className='subject';div.onclick=()=>openSubject(s.id);
+      div.innerHTML=`<h3>${s.name}</h3><div style='color:var(--muted);font-size:13px'>${s.desc}</div>`;
+      subjectList.appendChild(div);
+    });
+
+    function openSubject(id){
+      const s = subjects.find(x=>x.id===id);
+      const pane = document.getElementById('subjectPane');
+      pane.innerHTML = `\n        <div class='card'>\n          <h3>${s.name}</h3>\n          <p style='color:var(--muted)'>${s.desc}</p>\n          <div style='margin-top:10px'>\n            <button class='btn primary' onclick="startLesson('${id}')">Start Lesson</button>\n            <button class='btn' onclick="startQuiz('${id}')">Practice Quiz</button>\n            <button class='btn' onclick="openFlash('${id}')">Flashcards</button>\n            <button class='btn' onclick="showVideo('${id}')">Watch Video</button>\n          </div>\n          <div id='subjectContent' style='margin-top:12px'></div>\n        </div>`;
+      window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+    }
+
+    function startLesson(id){
+      const sc = document.getElementById('subjectContent');
+      sc.innerHTML = `<div class='flashcard'><strong>Lesson (Quick)</strong><p style='color:var(--muted)'>This is a short, friendly lesson. Tip: try to read it like you play a game — set a small goal and beat it!</p></div>` + sampleLesson(id);
+    }
+
+    function sampleLesson(id){
+      if(id==='math'){
+        return `<div style='margin-top:8px'><h4>Fractions — quick</h4><ol><li>Fraction = part of a whole.</li><li>1/2 + 1/4 = 3/4 (add numerators when denominators same).</li><li>Try a 2-min challenge: split your pizza into 4 — what is 3 slices?</li></ol></div>`
+      }
+      if(id==='english'){
+        return `<div style='margin-top:8px'><h4>Comprehension — quick</h4><p>Read a short paragraph and answer 3 questions. Focus on main idea first.</p></div>`
+      }
+      return `<div style='margin-top:8px'><h4>Quick Intro</h4><p style='color:var(--muted)'>Short activity for this subject. Make it fun — act it out, draw it, or find a mini-game related to it.</p></div>`
+    }
+
+    function startQuiz(id){
+      const sc = document.getElementById('subjectContent');
+      sc.innerHTML = `<div class='quiz'><h4>Mini Quiz</h4><div style='margin-top:8px'><p>1) Quick sample question for ${id}</p><label><input type='radio' name='q1' value='a'> A</label><label style='margin-left:10px'><input type='radio' name='q1' value='b'> B</label></div><div style='margin-top:10px'><button class='btn primary' onclick='submitQuiz()'>Submit</button></div></div>`
+    }
+    function submitQuiz(){alert('Nice try! Score: 1/1 — just testing flow (replace with real questions later)');}
+    function openFlash(id){
+      const sc = document.getElementById('subjectContent');
+      sc.innerHTML = `<div><h4>Flashcards</h4>${renderFlashcards(id)}</div>`
+    }
+    function renderFlashcards(id){
+      const cards = [{q:'Term 1',a:'Definition 1'},{q:'Term 2',a:'Definition 2'}];
+      return cards.map(c=>`<div class='flashcard'><strong>${c.q}</strong><div style='color:var(--muted)'>${c.a}</div></div>`).join('');
+    }
+    function showVideo(id){
+      const sc = document.getElementById('subjectContent');
+      sc.innerHTML = `<div><h4>Video (example)</h4><div style='background:#000;padding:20px;border-radius:8px;color:var(--muted)'>Video placeholder — replace with YouTube embed or downloaded MP4 for offline use.</div></div>`
+    }
+
+    // Navigation buttons
+    document.getElementById('lessonsBtn').onclick = ()=>{document.getElementById('homeBtn').classList.remove('active');document.getElementById('lessonsBtn').classList.add('active');document.getElementById('content').scrollIntoView()}
+    document.getElementById('homeBtn').onclick = ()=>{document.getElementById('lessonsBtn').classList.remove('active');document.getElementById('homeBtn').classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
+
+    // Download button (simple): create a blob of current page for offline
+    document.getElementById('downloadBtn').addEventListener('click',async ()=>{
+      const blob = new Blob([document.documentElement.outerHTML],{type:'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');a.href=url;a.download='jujutsu-haven-offline.html';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+      alert('Downloaded page: open the saved file in a browser to use offline. For full offline experience add videos/assets into the file.')
+    })
+
+    // Service worker register (optional)
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.register('sw.js').catch(()=>{/*sw optional*/});
+    }
+
+  </script>
+</body>
+</html>
+
+<!-- Note: For full offline support include a companion service worker file (sw.js) plus local copies of video and images. -->
